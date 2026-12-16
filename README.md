@@ -25,10 +25,12 @@ backend, compilación, librerías externas, cookies de análisis ni formularios.
 
 - `index.html`: todo el contenido y secciones.
 - `styles.css`: diseño, colores y tamaños de pantalla.
-- `script.js`: menú móvil y vídeo inicial, con cierre automático.
+- `script.js`: menú móvil, animaciones, vídeo inicial, aviso de instalación y registro PWA.
 - `assets/logo.png`: logotipo completo proporcionado.
 - `assets/emblema.png`: símbolo extraído del logotipo.
-- `assets/favicon.png`: icono de pestaña.
+- `manifest.webmanifest`, `service-worker.js`: instalación PWA y caché versionada sin vídeos MP4.
+- `assets/icon-192.png`, `assets/icon-512.png`, `assets/icon-maskable-512.png`: iconos PWA derivados del emblema oficial.
+- `assets/apple-touch-icon.png`, `assets/favicon-32.png`: iconos para Apple y navegador.
 - `assets/intro-mobile.mp4`: introducción vertical 9:16, adaptada del vídeo entregado.
 - `assets/intro-desktop.mp4`: introducción horizontal 16:9, adaptada del vídeo entregado.
 - `assets/intro-poster-mobile.jpg`, `assets/intro-poster-desktop.jpg`: fotogramas de espera.
@@ -45,6 +47,8 @@ El vídeo aparece una vez por sesión; se puede saltar o volver a reproducir des
 el pie. Se omite al entrar directamente por un enlace de sección y cuando el
 usuario prefiere reducir el movimiento. Si falla la reproducción, se cierra
 automáticamente y se muestra la página.
+
+El aviso de instalación aparece después de la introducción en dispositivos compatibles, se adapta a Android e iOS, recuerda si se ha cerrado y no se muestra en modo `standalone`.
 
 ## Publicación de prueba en GitHub Pages
 

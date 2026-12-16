@@ -3,127 +3,98 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#06466f">
-  <meta name="description" content="Conoce THEMAN Centro de Terapias en Logroño, su director, las terapias y los servicios que ofrece. Contacta para consultar disponibilidad.">
-  <!-- Demo privada de revisión: quitar noindex y nofollow solo cuando se apruebe la publicación. -->
+  <meta name="theme-color" content="#102B3D">
+  <meta name="description" content="THEMAN Centro de Terapias en Logroño. Conoce el centro, sus terapias y solicita cita por teléfono.">
+  <!-- Fase de revisión: retirar noindex y nofollow únicamente tras la aprobación final. -->
   <meta name="robots" content="noindex,nofollow">
-  <meta property="og:type" content="website">
-  <meta property="og:locale" content="es_ES">
+  <meta name="application-name" content="THEMAN">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="THEMAN">
+  <meta property="og:type" content="website"><meta property="og:locale" content="es_ES">
   <meta property="og:title" content="THEMAN · Centro de Terapias en Logroño">
-  <meta property="og:description" content="Un espacio dedicado al bienestar. Conoce el centro y consulta sus servicios.">
+  <meta property="og:description" content="Un espacio dedicado al bienestar y a la atención personalizada en Logroño.">
   <title>THEMAN · Centro de Terapias en Logroño</title>
-  <link rel="icon" type="image/png" href="assets/favicon.png">
-  <link rel="stylesheet" href="styles.css">
-  <script src="script.js" defer></script>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="assets/icon-192.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png">
+  <link rel="preload" href="assets/emblema.png" as="image" fetchpriority="high">
+  <link rel="stylesheet" href="styles.css"><script src="script.js" defer></script>
 </head>
 <body>
-  <a class="skip-link" href="#inicio">Ir al contenido</a>
-  <div id="intro" class="intro" hidden aria-label="Vídeo de presentación" role="dialog" aria-modal="true">
-    <video id="intro-video" muted playsinline preload="none" poster="assets/intro-poster-mobile.jpg" aria-hidden="true"></video>
-    <div class="intro-ui">
-      <span class="intro-label">THEMAN · LOGROÑO</span>
-      <button type="button" class="skip-intro" id="skip-intro">Saltar introducción <span aria-hidden="true">→</span></button>
-    </div>
+  <a class="skip-link" href="#contenido">Ir al contenido</a>
+  <div id="intro" class="intro" hidden aria-label="Vídeo de presentación de THEMAN" role="dialog" aria-modal="true">
+    <video id="intro-video" muted playsinline preload="metadata" poster="assets/intro-poster-mobile.jpg" aria-hidden="true"></video>
+    <div class="intro-shade" aria-hidden="true"></div>
+    <div class="intro-ui"><span class="intro-label"><span></span> THEMAN · LOGROÑO</span><button type="button" class="skip-intro" id="skip-intro">Saltar introducción <span aria-hidden="true">↗</span></button></div>
     <div class="intro-progress" aria-hidden="true"><div id="intro-progress"></div></div>
   </div>
-
   <header class="header" id="cabecera">
     <div class="header-inner wrap">
-      <a href="#inicio" class="brand" aria-label="THEMAN, inicio">
-        <img src="assets/emblema.png" alt="" width="50" height="48">
-        <span><strong>THEMAN</strong><small>Centro de terapias</small></span>
-      </a>
-      <button class="menu-toggle" id="menu-toggle" type="button" aria-expanded="false" aria-controls="nav" aria-label="Abrir menú">
-        <span></span><span></span><span></span>
-      </button>
-      <nav class="nav" id="nav" aria-label="Navegación principal">
-        <a href="#inicio">Inicio</a>
-        <a href="#centro">El centro</a>
-        <a href="#terapias">Terapias</a>
-        <a href="#contacto" class="nav-cta">Contacto <span aria-hidden="true">↗</span></a>
-      </nav>
+      <a href="#inicio" class="brand" aria-label="THEMAN, inicio"><img src="assets/emblema.png" alt="" width="50" height="47"><span><strong>THEMAN</strong><small>Centro de terapias</small></span></a>
+      <button class="menu-toggle" id="menu-toggle" type="button" aria-expanded="false" aria-controls="nav" aria-label="Abrir menú"><span></span><span></span><span></span></button>
+      <nav class="nav" id="nav" aria-label="Navegación principal"><a href="#inicio">Inicio</a><a href="#centro">El centro</a><a href="#terapias">Terapias</a><a href="#contacto" class="nav-cta">Solicitar cita <span aria-hidden="true">↗</span></a></nav>
     </div>
   </header>
-
-  <main>
+  <main id="contenido">
     <section class="hero" id="inicio">
+      <div class="hero-glow" aria-hidden="true"></div>
       <div class="wrap hero-grid">
-        <div class="hero-copy">
-          <p class="eyebrow"><span class="dot"></span> Centro de terapias · Logroño</p>
-          <h1>Un espacio para<br class="desktop-break"> <em>tu bienestar.</em></h1>
-          <p class="hero-description">Conoce THEMAN, un centro dedicado a la atención personalizada y a distintas terapias complementarias.</p>
-          <div class="hero-actions">
-            <a class="button button-primary" href="#contacto">Contactar con el centro <span aria-hidden="true">↗</span></a>
-            <a class="text-link" href="#terapias">Conocer las terapias <span aria-hidden="true">↓</span></a>
-          </div>
+        <div class="hero-copy reveal is-visible">
+          <p class="eyebrow"><span class="eyebrow-line"></span> Centro de terapias · Logroño</p>
+          <h1>Cuidamos de ti,<br><em>con calma.</em></h1>
+          <p class="hero-description">Un espacio dedicado a la atención personalizada y a distintas terapias complementarias, en el corazón de Logroño.</p>
+          <div class="hero-actions"><a class="button button-primary" href="tel:+34941254749"><span>Solicitar cita</span><span class="button-icon" aria-hidden="true">↗</span></a><a class="text-link" href="#terapias">Descubrir las terapias <span aria-hidden="true">↓</span></a></div>
         </div>
-        <div class="hero-art" aria-label="Logotipo de THEMAN">
-          <div class="art-orbit orbit-1"></div><div class="art-orbit orbit-2"></div><div class="art-orbit orbit-3"></div>
-          <div class="art-ring"><img src="assets/emblema.png" width="640" height="600" alt="Emblema azul y dorado de THEMAN"></div>
-          <div class="art-caption"><span>THEMAN</span><span>Centro de terapias</span></div>
+        <div class="hero-art reveal is-visible" data-delay="1" aria-label="Emblema de THEMAN">
+          <div class="art-halo" aria-hidden="true"></div><div class="art-lines" aria-hidden="true"><span></span><span></span><span></span></div>
+          <img src="assets/emblema.png" width="640" height="600" alt="Emblema original azul y dorado de THEMAN">
+          <p><span>Desde Logroño</span><strong>Bienestar y atención</strong></p>
         </div>
       </div>
-      <div class="wrap hero-footer"><span>Logroño, La Rioja</span><span>Atención mediante cita</span></div>
+      <div class="wrap hero-footer reveal is-visible" data-delay="2"><span>Av. de Zaragoza, 8 · 1.º B</span><a href="tel:+34941254749">941 254 749</a></div>
     </section>
-
     <section class="section about" id="centro">
       <div class="wrap about-grid">
-        <div class="section-intro">
-          <p class="eyebrow">El centro</p>
-          <h2>Cercanía, experiencia<br>y escucha.</h2>
-        </div>
-        <div class="about-copy">
-          <p>THEMAN reúne diferentes disciplinas en un mismo espacio, con un enfoque de atención individual y bienestar.</p>
-          <p>El centro está dirigido por Theo Cordero, terapeuta con una trayectoria de más de veinte años.</p>
-          <div class="director"><div class="initials" aria-hidden="true">TC</div><div><strong>Theo Cordero</strong><small>Director y terapeuta</small></div></div>
-        </div>
+        <div class="section-intro reveal"><p class="eyebrow"><span class="eyebrow-line"></span> El centro</p><h2>Un lugar para<br><em>sentirte escuchado.</em></h2></div>
+        <div class="about-copy reveal" data-delay="1"><p class="lead">THEMAN reúne diferentes disciplinas en un mismo espacio, con un enfoque de atención individual y bienestar.</p><p>El centro está dirigido por Theo Cordero, terapeuta con una trayectoria de más de veinte años.</p><div class="director"><div class="initials" aria-hidden="true">TC</div><div><strong>Theo Cordero</strong><small>Director y terapeuta</small></div></div></div>
       </div>
     </section>
-
+    <section class="section philosophy" aria-label="Filosofía de THEMAN"><div class="wrap philosophy-inner reveal"><img src="assets/emblema.png" width="90" height="84" alt="" loading="lazy"><p>“Atención individual, cercanía y un espacio pensado para tu bienestar.”</p><span>THEMAN · Centro de Terapias</span></div></section>
     <section class="section treatments" id="terapias">
       <div class="wrap">
-        <div class="section-head">
-          <div><p class="eyebrow">Terapias y servicios</p><h2>Conoce nuestras disciplinas.</h2></div>
-          <p>Consulta con el centro qué servicios ofrece actualmente y en qué consiste cada uno.</p>
-        </div>
+        <div class="section-head reveal"><div><p class="eyebrow"><span class="eyebrow-line"></span> Terapias y servicios</p><h2>Diferentes caminos,<br><em>un cuidado personal.</em></h2></div><p>Consulta con el centro qué servicios ofrece actualmente y en qué consiste cada uno.</p></div>
         <div class="treatment-grid">
-          <article class="treatment-card">
-            <div class="category-mark circle-mark" aria-hidden="true"><span></span></div>
-            <h3>Terapias bioenergéticas</h3>
-            <ul><li>Sintergética</li><li>Naturopatía</li><li>Acupuntura</li><li>Auriculoterapia</li></ul>
-          </article>
-          <article class="treatment-card">
-            <div class="category-mark wave-mark" aria-hidden="true"><span></span><span></span><span></span></div>
-            <h3>Terapias corporales</h3>
-            <ul><li>Osteopatía</li><li>Iridología</li><li>Masaje</li><li>Servicio antitabaco</li></ul>
-          </article>
-          <article class="treatment-card">
-            <div class="category-mark leaf-mark" aria-hidden="true"><span></span><span></span></div>
-            <h3>Otros servicios</h3>
-            <ul><li>Herboristería</li><li>Dietética</li><li>Estética natural</li><li>Fitoterapia</li></ul>
-          </article>
+          <article class="treatment-card reveal"><div class="card-number">01</div><div class="category-mark circle-mark" aria-hidden="true"><span></span></div><h3>Terapias bioenergéticas</h3><ul><li>Sintergética</li><li>Naturopatía</li><li>Acupuntura</li><li>Auriculoterapia</li></ul></article>
+          <article class="treatment-card reveal" data-delay="1"><div class="card-number">02</div><div class="category-mark wave-mark" aria-hidden="true"><span></span><span></span><span></span></div><h3>Terapias corporales</h3><ul><li>Osteopatía</li><li>Iridología</li><li>Masaje</li><li>Servicio antitabaco</li></ul></article>
+          <article class="treatment-card reveal" data-delay="2"><div class="card-number">03</div><div class="category-mark leaf-mark" aria-hidden="true"><span></span><span></span></div><h3>Otros servicios</h3><ul><li>Herboristería</li><li>Dietética</li><li>Estética natural</li><li>Fitoterapia</li></ul></article>
         </div>
-        <p class="health-note">Las terapias complementarias no sustituyen el diagnóstico ni el tratamiento de un profesional sanitario cualificado.</p>
+        <p class="health-note reveal">Las terapias complementarias no sustituyen el diagnóstico ni el tratamiento de un profesional sanitario cualificado.</p>
       </div>
     </section>
-
     <section class="section contact" id="contacto">
+      <div class="contact-orbit" aria-hidden="true"></div>
       <div class="wrap contact-grid">
-        <div>
-          <p class="eyebrow">Estamos en Logroño</p>
-          <h2>Hablemos.</h2>
-          <p>Si deseas información sobre el centro, sus servicios o disponibilidad, ponte en contacto con nosotros.</p>
-          <a class="button button-gold" href="tel:+34941254749">Llamar al centro <span aria-hidden="true">↗</span></a>
-        </div>
-        <div class="contact-details">
-          <div><span class="detail-label">Dirección</span><address>Av. de Zaragoza, 8 · 1.º B<br>26006 Logroño, La Rioja</address><a class="map-link" href="https://www.google.com/maps/search/?api=1&amp;query=THEMAN+Centro+Terapias+Av+Zaragoza+8+Logro%C3%B1o" target="_blank" rel="noopener noreferrer">Cómo llegar ↗</a></div>
-          <div><span class="detail-label">Teléfonos</span><a href="tel:+34941254749">941 25 47 49</a><a href="tel:+34665788173">665 78 81 73</a></div>
+        <div class="contact-copy reveal"><p class="eyebrow"><span class="eyebrow-line"></span> Estamos en Logroño</p><h2>¿Hablamos?</h2><p>Si deseas información sobre el centro, sus servicios o disponibilidad, llámanos. Te atenderemos personalmente.</p><a class="button button-gold" href="tel:+34941254749"><span>Solicitar cita</span><span class="button-icon" aria-hidden="true">↗</span></a></div>
+        <div class="contact-details reveal" data-delay="1">
+          <div><span class="detail-label">Teléfono</span><a class="phone-number" href="tel:+34941254749">941 254 749</a><span>Atención mediante cita</span></div>
+          <div><span class="detail-label">Dirección</span><address>Av. de Zaragoza, 8 · 1.º B<br>26006 Logroño, La Rioja</address><a class="map-link" href="https://www.google.com/maps/search/?api=1&amp;query=THEMAN+Centro+Terapias+Av+Zaragoza+8+Logro%C3%B1o" target="_blank" rel="noopener noreferrer">Cómo llegar <span aria-hidden="true">↗</span></a></div>
           <div><span class="detail-label">Correo electrónico</span><a href="mailto:theo@centroterapiastheman.com">theo@centroterapiastheman.com</a></div>
           <div><span class="detail-label">Horario</span><span>Consulta disponibilidad por teléfono.</span></div>
         </div>
       </div>
     </section>
   </main>
-  <footer class="footer"><div class="wrap footer-inner"><a href="#inicio" class="footer-brand"><img src="assets/emblema.png" alt="" width="34" height="32"> THEMAN</a><span>Centro de terapias · Logroño</span><button type="button" class="replay" id="replay-intro">Ver introducción</button></div></footer>
+  <footer class="footer"><div class="wrap footer-inner"><a href="#inicio" class="footer-brand" aria-label="THEMAN, volver al inicio"><img src="assets/emblema.png" alt="" width="38" height="36"><span><strong>THEMAN</strong><small>Centro de terapias</small></span></a><p>Logroño · La Rioja</p><button type="button" class="replay" id="replay-intro">Ver introducción</button></div></footer>
+  <a class="floating-call" href="tel:+34941254749" aria-label="Solicitar cita llamando al 941 254 749"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 10.8a15.5 15.5 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1.1-.2 1.2.4 2.5.7 3.8.7.6 0 1 .4 1 1v3.5c0 .6-.4 1-1 1A17.2 17.2 0 0 1 3 3.9c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.6.7 3.8.1.4 0 .8-.2 1.1l-2.4 2Z"/></svg><span>Solicitar cita</span></a>
+  <aside class="install-card" id="install-card" hidden aria-labelledby="install-title" aria-live="polite">
+    <button class="install-close" id="install-close" type="button" aria-label="Cerrar aviso de instalación">×</button><div class="install-icon"><img src="assets/icon-192.png" width="58" height="58" alt=""></div>
+    <div class="install-content"><p class="install-kicker">Aplicación THEMAN</p><h2 id="install-title">Lleva THEMAN contigo.</h2><p>Instala nuestra aplicación y accede fácilmente a nuestros servicios desde tu teléfono.</p>
+      <div id="install-android" hidden><button class="button button-primary install-button" id="install-button" type="button">Instalar aplicación</button><p class="install-help" id="android-help" hidden>Abre el menú de tu navegador <strong>⋮</strong> y selecciona <strong>Instalar aplicación</strong> o <strong>Añadir a pantalla de inicio</strong>.</p></div>
+      <ol class="ios-steps" id="install-ios" hidden><li>Abre esta página en <strong>Safari</strong>.</li><li>Pulsa <strong>Compartir</strong> <span aria-hidden="true">□↑</span>.</li><li>Elige <strong>Añadir a pantalla de inicio</strong>.</li><li>Pulsa <strong>Añadir</strong>.</li></ol>
+    </div>
+  </aside>
+  <noscript><p class="noscript">Para utilizar el menú y la instalación de la aplicación, activa JavaScript. Puedes llamar al <a href="tel:+34941254749">941 254 749</a>.</p></noscript>
 </body>
 </html>
