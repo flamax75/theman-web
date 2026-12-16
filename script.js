@@ -28,8 +28,96 @@
   else {
     const observer = new IntersectionObserver(entries => entries.forEach(entry => {
       if (entry.isIntersecting) { entry.target.classList.add("is-visible"); observer.unobserve(entry.target); }
-    }), { rootMargin: "0px 0px -8%", threshold: .12 });
+    }), { rootMargin: "0px 0px -7%", threshold: .1 });
     revealItems.forEach(item => observer.observe(item));
+  }
+
+  const animatedTitles = [...document.querySelectorAll("main h1, main h2")];
+  let titleObserver = null;
+
+  function stableRandom(seed) {
+    const value = Math.sin(seed * 12.9898 + 78.233) * 43758.5453;
+    return value - Math.floor(value);
+  }
+
+  function splitTextNode(node, titleIndex, state) {
+    const fragment = document.createDocumentFragment();
+    const parts = node.textContent.split(/(\s+)/);
+    parts.forEach(part => {
+      if (!part) return;
+      if (/^\s+$/.test(part)) {
+        const space = document.createElement("span");
+        space.className = "title-space";
+        space.setAttribute("aria-hidden", "true");
+        space.textContent = part;
+        fragment.append(space);
+        return;
+      }
+      const word = document.createElement("span");
+      word.className = "title-word";
+      word.setAttribute("aria-hidden", "true");
+      [...part].forEach(character => {
+        const index = state.letter++;
+        const letter = document.createElement("span");
+        letter.className = "title-letter";
+        letter.textContent = character;
+        const seed = titleIndex * 97 + index * 13 + 1;
+        const horizontal = Math.round((stableRandom(seed) * 2 - 1) * 58);
+        const vertical = Math.round((stableRandom(seed + 3) * 2 - 1) * 46);
+        const rotation = ((stableRandom(seed + 7) * 2 - 1) * 10).toFixed(2);
+        const delay = (stableRandom(seed + 11) * .34).toFixed(3);
+        const duration = (1.55 + stableRandom(seed + 17) * .35).toFixed(3);
+        letter.style.setProperty("--letter-x", `${horizontal}px`);
+        letter.style.setProperty("--letter-y", `${vertical}px`);
+        letter.style.setProperty("--letter-rotate", `${rotation}deg`);
+        letter.style.setProperty("--letter-delay", `${delay}s`);
+        letter.style.setProperty("--letter-duration", `${duration}s`);
+        word.append(letter);
+      });
+      fragment.append(word);
+    });
+    node.replaceWith(fragment);
+  }
+
+  function prepareTitle(title, titleIndex) {
+    const accessibleCopy = title.cloneNode(true);
+    accessibleCopy.querySelectorAll("br").forEach(lineBreak => lineBreak.replaceWith(" "));
+    const accessibleText = accessibleCopy.textContent.replace(/\s+/g, " ").trim();
+    title.setAttribute("aria-label", accessibleText);
+    title.classList.add("title-motion");
+    const state = { letter: 0 };
+    const textNodes = [];
+    const walker = document.createTreeWalker(title, NodeFilter.SHOW_TEXT);
+    while (walker.nextNode()) textNodes.push(walker.currentNode);
+    textNodes.forEach(node => splitTextNode(node, titleIndex, state));
+  }
+
+  function assembleTitle(title) {
+    if (!title || title.classList.contains("is-assembled")) return;
+    title.classList.add("is-assembled");
+    window.setTimeout(() => title.classList.add("is-settled"), 2250);
+    titleObserver?.unobserve(title);
+  }
+
+  function initTitleMotion() {
+    if (reduceMotion.matches || !("IntersectionObserver" in window)) return;
+    animatedTitles.forEach(prepareTitle);
+    document.documentElement.classList.add("motion-ready");
+    titleObserver = new IntersectionObserver(entries => entries.forEach(entry => {
+      if (!entry.isIntersecting) return;
+      const behindIntro = entry.target.matches(".hero h1") && !dialog.hidden;
+      if (!behindIntro) assembleTitle(entry.target);
+    }), { rootMargin: "0px 0px -10%", threshold: .35 });
+    animatedTitles.forEach(title => titleObserver.observe(title));
+  }
+
+  const focusSurfaces = document.querySelectorAll(".treatment-card, .about-copy, .philosophy-inner, .contact-details");
+  focusSurfaces.forEach(surface => surface.classList.add("scroll-surface"));
+  if (!reduceMotion.matches && "IntersectionObserver" in window) {
+    const focusObserver = new IntersectionObserver(entries => entries.forEach(entry => {
+      entry.target.classList.toggle("is-scroll-focus", entry.isIntersecting);
+    }), { rootMargin: "-31% 0px -31%", threshold: .12 });
+    focusSurfaces.forEach(surface => focusObserver.observe(surface));
   }
 
   const installCard = document.getElementById("install-card");
@@ -89,6 +177,7 @@
     clearTimeout(introTimeout); video.pause(); video.removeAttribute("src"); video.load(); dialog.hidden = true;
     document.body.classList.remove("intro-open"); page.forEach(element => { element.inert = false; }); markIntroSeen();
     if (previousFocus && previousFocus !== document.body) previousFocus.focus({ preventScroll: true }); else document.querySelector(".brand").focus({ preventScroll: true });
+    assembleTitle(document.querySelector(".hero h1"));
     if (showInstall) scheduleInstallOffer();
   }
   function startIntro(isReplay = false) {
@@ -113,7 +202,15 @@
     }
     if (event.key === "Tab" && !dialog.hidden) { event.preventDefault(); skip.focus(); }
   });
-  reduceMotion.addEventListener("change", event => { if (event.matches) closeIntro(); });
+  reduceMotion.addEventListener("change", event => {
+    if (event.matches) {
+      closeIntro();
+      animatedTitles.forEach(title => title.classList.add("is-assembled", "is-settled"));
+      focusSurfaces.forEach(surface => surface.classList.remove("is-scroll-focus"));
+      titleObserver?.disconnect();
+    }
+  });
+  initTitleMotion();
   if (!reduceMotion.matches && !didSeeIntro() && !location.hash) startIntro(); else addEventListener("load", scheduleInstallOffer, { once: true });
 
   if ("serviceWorker" in navigator && (location.protocol === "https:" || ["localhost", "127.0.0.1"].includes(location.hostname))) {
