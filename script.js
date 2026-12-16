@@ -3,19 +3,31 @@
   const nav = document.getElementById("nav");
   const menu = document.getElementById("menu-toggle");
   const header = document.getElementById("cabecera");
+  const menuBackground = [document.querySelector("main"), document.querySelector("footer"), document.querySelector(".floating-call"), document.getElementById("install-card")];
+  let menuScrollY = 0;
   function closeMenu(returnFocus = false) {
+    if (!nav.classList.contains("open")) return;
     nav.classList.remove("open");
+    header.classList.remove("menu-active");
     menu.setAttribute("aria-expanded", "false");
     menu.setAttribute("aria-label", "Abrir menú");
     document.body.classList.remove("menu-open");
+    document.body.style.removeProperty("top");
+    menuBackground.forEach(element => { element.inert = false; });
+    window.scrollTo(0, menuScrollY);
     if (returnFocus) menu.focus();
   }
   menu.addEventListener("click", () => {
-    const open = !nav.classList.contains("open");
-    nav.classList.toggle("open", open);
-    menu.setAttribute("aria-expanded", String(open));
-    menu.setAttribute("aria-label", open ? "Cerrar menú" : "Abrir menú");
-    document.body.classList.toggle("menu-open", open);
+    if (nav.classList.contains("open")) { closeMenu(); return; }
+    nav.classList.add("open");
+    header.classList.add("menu-active");
+    menu.setAttribute("aria-expanded", "true");
+    menu.setAttribute("aria-label", "Cerrar menú");
+    menuScrollY = window.scrollY;
+    document.body.style.top = `-${menuScrollY}px`;
+    document.body.classList.add("menu-open");
+    menuBackground.forEach(element => { element.inert = true; });
+    nav.querySelector("a")?.focus({ preventScroll: true });
   });
   nav.querySelectorAll("a").forEach(link => link.addEventListener("click", () => closeMenu()));
   document.addEventListener("click", event => { if (!nav.contains(event.target) && !menu.contains(event.target)) closeMenu(); });
@@ -126,12 +138,17 @@
   const androidPanel = document.getElementById("install-android");
   const androidHelp = document.getElementById("android-help");
   const iosPanel = document.getElementById("install-ios");
-  const installDismissedKey = "theman-install-dismissed-v1";
+  const inAppPanel = document.getElementById("install-inapp");
+  const inAppAndroid = document.getElementById("install-inapp-android");
+  const inAppIOS = document.getElementById("install-inapp-ios");
+  const installDismissedKey = "theman-install-dismissed-v2";
   let deferredInstallPrompt = null;
   let installOfferRequested = false;
+  const userAgent = navigator.userAgent;
   const isStandalone = () => matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
-  const isIOS = () => /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
-  const isAndroid = () => /android/i.test(navigator.userAgent);
+  const isIOS = () => /iphone|ipad|ipod/i.test(userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  const isAndroid = () => /android/i.test(userAgent);
+  const isInAppBrowser = () => /FBAN|FBAV|Instagram|Line\/|Twitter|LinkedInApp|GSA\/|TikTok|musical_ly|BytedanceWebview/i.test(userAgent) || (isAndroid() && /;\s*wv\)|\bwv\b/i.test(userAgent));
   function wasInstallDismissed() { try { return localStorage.getItem(installDismissedKey) === "1"; } catch { return false; } }
   function hideInstallCard(remember = false) {
     installCard.hidden = true;
@@ -140,7 +157,13 @@
   function showInstallOffer() {
     if (installOfferRequested || isStandalone() || wasInstallDismissed()) return;
     installOfferRequested = true;
-    if (isIOS()) { iosPanel.hidden = false; installCard.hidden = false; }
+    if (isInAppBrowser()) {
+      inAppPanel.hidden = false;
+      if (isIOS()) inAppIOS.hidden = false;
+      else inAppAndroid.hidden = false;
+      installCard.hidden = false;
+    }
+    else if (isIOS()) { iosPanel.hidden = false; installCard.hidden = false; }
     else if (isAndroid()) {
       androidPanel.hidden = false;
       installButton.hidden = !deferredInstallPrompt;
@@ -152,7 +175,7 @@
   }
   window.addEventListener("beforeinstallprompt", event => {
     event.preventDefault(); deferredInstallPrompt = event;
-    if (!installCard.hidden && !isIOS()) { androidPanel.hidden = false; installButton.hidden = false; androidHelp.hidden = true; }
+    if (!installCard.hidden && !isIOS() && !isInAppBrowser()) { androidPanel.hidden = false; installButton.hidden = false; androidHelp.hidden = true; }
   });
   window.addEventListener("appinstalled", () => { deferredInstallPrompt = null; hideInstallCard(true); });
   installClose.addEventListener("click", () => hideInstallCard(true));
@@ -216,7 +239,15 @@
   if ("serviceWorker" in navigator && (location.protocol === "https:" || ["localhost", "127.0.0.1"].includes(location.hostname))) {
     addEventListener("load", async () => {
       try {
-        const registration = await navigator.serviceWorker.register("./service-worker.js", { scope: "./" });
+        const hadController = Boolean(navigator.serviceWorker.controller);
+        let reloadingForUpdate = false;
+        navigator.serviceWorker.addEventListener("controllerchange", () => {
+          if (!hadController || reloadingForUpdate || sessionStorage.getItem("theman-sw-reloaded-v4") === "1") return;
+          reloadingForUpdate = true;
+          sessionStorage.setItem("theman-sw-reloaded-v4", "1");
+          location.reload();
+        });
+        const registration = await navigator.serviceWorker.register("./service-worker.js", { scope: "./", updateViaCache: "none" });
         await registration.update();
         if (registration.waiting) registration.waiting.postMessage({ type: "SKIP_WAITING" });
         registration.addEventListener("updatefound", () => {
