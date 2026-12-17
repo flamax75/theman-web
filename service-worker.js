@@ -1,7 +1,7 @@
-const CACHE_VERSION = "theman-static-v4-20261217";
+const CACHE_VERSION = "theman-static-v5-20261217";
 const CACHE_PREFIX = "theman-";
 const APP_SHELL = [
-  "./","./index.html","./styles.css?v=20261217-1","./script.js?v=20261217-1","./manifest.webmanifest","./assets/emblema.png","./assets/logo.png","./assets/favicon-32.png","./assets/icon-192.png","./assets/icon-512.png","./assets/icon-maskable-512.png","./assets/apple-touch-icon.png","./assets/intro-poster-mobile.jpg","./assets/intro-poster-desktop.jpg"
+  "./","./index.html","./styles.css?v=20261217-2","./script.js?v=20261217-2","./manifest.webmanifest","./assets/emblema.png","./assets/logo.png","./assets/favicon-32.png","./assets/icon-192.png","./assets/icon-512.png","./assets/icon-maskable-512.png","./assets/apple-touch-icon.png","./assets/intro-poster-mobile.jpg","./assets/intro-poster-desktop.jpg"
 ];
 self.addEventListener("install", event => { event.waitUntil(caches.open(CACHE_VERSION).then(cache => cache.addAll(APP_SHELL)).then(() => self.skipWaiting())); });
 self.addEventListener("activate", event => {

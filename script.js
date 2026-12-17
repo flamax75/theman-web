@@ -190,33 +190,91 @@
   const progress = document.getElementById("intro-progress");
   const replay = document.getElementById("replay-intro");
   const page = [document.querySelector(".skip-link"), header, document.querySelector("main"), document.querySelector("footer"), document.querySelector(".floating-call")];
-  const introKey = "theman-intro-seen-v3";
-  let introTimeout, previousFocus, introCompleted = false;
-  function didSeeIntro() { try { return sessionStorage.getItem(introKey) === "1"; } catch { return false; } }
-  function markIntroSeen() { try { sessionStorage.setItem(introKey, "1"); } catch { /* almacenamiento bloqueado */ } }
+  const INTRO_VIDEO_MS = 4150;
+  const INTRO_HOLD_MS = 350;
+  const INTRO_FADE_MS = 500;
+  let introReadyTimeout, introPlaybackTimeout, introHoldTimeout, introFadeTimeout, previousFocus;
+  let introCompleted = false;
+  let introStarted = false;
+  let introClosing = false;
+  let introIsReplay = false;
   function scheduleInstallOffer() { if (!introCompleted) { introCompleted = true; setTimeout(showInstallOffer, 1300); } }
-  function closeIntro({ showInstall = true } = {}) {
-    if (dialog.hidden) { if (showInstall) scheduleInstallOffer(); return; }
-    clearTimeout(introTimeout); video.pause(); video.removeAttribute("src"); video.load(); dialog.hidden = true;
-    document.body.classList.remove("intro-open"); page.forEach(element => { element.inert = false; }); markIntroSeen();
-    if (previousFocus && previousFocus !== document.body) previousFocus.focus({ preventScroll: true }); else document.querySelector(".brand").focus({ preventScroll: true });
+  function clearIntroTimers() {
+    clearTimeout(introReadyTimeout);
+    clearTimeout(introPlaybackTimeout);
+    clearTimeout(introHoldTimeout);
+    clearTimeout(introFadeTimeout);
+  }
+  function finishIntro(showInstall) {
+    clearIntroTimers();
+    video.pause();
+    video.removeAttribute("src");
+    video.load();
+    dialog.hidden = true;
+    dialog.classList.remove("is-closing");
+    document.body.classList.remove("intro-open");
+    page.forEach(element => { element.inert = false; });
+    introStarted = false;
+    introClosing = false;
+    if (previousFocus && previousFocus !== document.body) previousFocus.focus({ preventScroll: true });
+    else document.querySelector(".brand").focus({ preventScroll: true });
     assembleTitle(document.querySelector(".hero h1"));
     if (showInstall) scheduleInstallOffer();
+  }
+  function closeIntro({ showInstall = true, immediate = false } = {}) {
+    if (dialog.hidden) { if (showInstall) scheduleInstallOffer(); return; }
+    if (introClosing) return;
+    introClosing = true;
+    clearIntroTimers();
+    video.pause();
+    if (immediate || reduceMotion.matches) { finishIntro(showInstall); return; }
+    dialog.classList.add("is-closing");
+    introFadeTimeout = setTimeout(() => finishIntro(showInstall), INTRO_FADE_MS);
+  }
+  function playPreparedIntro() {
+    if (dialog.hidden || introClosing || introStarted || video.readyState < HTMLMediaElement.HAVE_CURRENT_DATA) return;
+    introStarted = true;
+    clearTimeout(introReadyTimeout);
+    if (Number.isFinite(video.duration) && video.duration > 0) {
+      const playbackRate = Math.min(.9, Math.max(.5, video.duration / (INTRO_VIDEO_MS / 1000)));
+      video.defaultPlaybackRate = playbackRate;
+      video.playbackRate = playbackRate;
+    }
+    const playback = video.play();
+    if (playback) playback.catch(() => closeIntro({ showInstall: !introIsReplay }));
+    introPlaybackTimeout = setTimeout(() => closeIntro({ showInstall: !introIsReplay }), 10000);
   }
   function startIntro(isReplay = false) {
     if (!dialog.hidden) return;
     const mobile = matchMedia("(max-width: 859px)").matches;
-    previousFocus = document.activeElement; progress.style.width = "0%";
+    clearIntroTimers();
+    introStarted = false;
+    introClosing = false;
+    introIsReplay = isReplay;
+    previousFocus = document.activeElement;
+    progress.style.width = "0%";
+    dialog.classList.remove("is-closing");
     video.poster = mobile ? "assets/intro-poster-mobile.jpg" : "assets/intro-poster-desktop.jpg";
     video.src = mobile ? "assets/intro-mobile.mp4" : "assets/intro-desktop.mp4";
-    video.muted = true; video.playsInline = true; dialog.hidden = false; document.body.classList.add("intro-open");
+    video.muted = true;
+    video.defaultMuted = true;
+    video.playsInline = true;
+    video.playbackRate = 1;
+    dialog.hidden = false;
+    document.body.classList.add("intro-open");
     page.forEach(element => { element.inert = true; }); skip.focus({ preventScroll: true });
-    introTimeout = setTimeout(() => closeIntro({ showInstall: !isReplay }), 10000);
-    const playback = video.play(); if (playback) playback.catch(() => closeIntro({ showInstall: !isReplay }));
+    introReadyTimeout = setTimeout(() => closeIntro({ showInstall: !isReplay }), 4500);
+    video.load();
+    if (video.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA) playPreparedIntro();
   }
-  skip.addEventListener("click", () => closeIntro());
-  video.addEventListener("ended", () => closeIntro());
-  video.addEventListener("error", () => closeIntro());
+  skip.addEventListener("click", () => closeIntro({ showInstall: !introIsReplay }));
+  video.addEventListener("canplay", playPreparedIntro);
+  video.addEventListener("ended", () => {
+    clearTimeout(introPlaybackTimeout);
+    progress.style.width = "100%";
+    introHoldTimeout = setTimeout(() => closeIntro({ showInstall: !introIsReplay }), INTRO_HOLD_MS);
+  });
+  video.addEventListener("error", () => closeIntro({ showInstall: !introIsReplay }));
   video.addEventListener("timeupdate", () => { if (Number.isFinite(video.duration) && video.duration > 0) progress.style.width = `${100 * video.currentTime / video.duration}%`; });
   replay.addEventListener("click", () => startIntro(true));
   document.addEventListener("keydown", event => {
@@ -227,14 +285,14 @@
   });
   reduceMotion.addEventListener("change", event => {
     if (event.matches) {
-      closeIntro();
+      closeIntro({ immediate: true });
       animatedTitles.forEach(title => title.classList.add("is-assembled", "is-settled"));
       focusSurfaces.forEach(surface => surface.classList.remove("is-scroll-focus"));
       titleObserver?.disconnect();
     }
   });
   initTitleMotion();
-  if (!reduceMotion.matches && !didSeeIntro() && !location.hash) startIntro(); else addEventListener("load", scheduleInstallOffer, { once: true });
+  if (!reduceMotion.matches) startIntro(); else addEventListener("load", scheduleInstallOffer, { once: true });
 
   if ("serviceWorker" in navigator && (location.protocol === "https:" || ["localhost", "127.0.0.1"].includes(location.hostname))) {
     addEventListener("load", async () => {
@@ -242,9 +300,9 @@
         const hadController = Boolean(navigator.serviceWorker.controller);
         let reloadingForUpdate = false;
         navigator.serviceWorker.addEventListener("controllerchange", () => {
-          if (!hadController || reloadingForUpdate || sessionStorage.getItem("theman-sw-reloaded-v4") === "1") return;
+          if (!hadController || reloadingForUpdate || sessionStorage.getItem("theman-sw-reloaded-v5") === "1") return;
           reloadingForUpdate = true;
-          sessionStorage.setItem("theman-sw-reloaded-v4", "1");
+          sessionStorage.setItem("theman-sw-reloaded-v5", "1");
           location.reload();
         });
         const registration = await navigator.serviceWorker.register("./service-worker.js", { scope: "./", updateViaCache: "none" });

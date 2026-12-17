@@ -40,13 +40,18 @@ backend, compilación, librerías externas, cookies de análisis ni formularios.
 
 Sustituye los MP4 por los vídeos definitivos, conservando los mismos nombres.
 Recomendación: H.264, sin audio, MP4 con faststart; vertical 9:16 para móvil y
-horizontal 16:9 para ordenador. Los vídeos de esta versión duran 3 segundos; conservan la animación original con márgenes negros y sin audio.
-Si los definitivos duran más de nueve segundos, ajusta el tiempo máximo
-`9000` en script.js con margen para la carga. También actualiza los pósteres.
-El vídeo aparece una vez por sesión; se puede saltar o volver a reproducir desde
-el pie. Se omite al entrar directamente por un enlace de sección y cuando el
-usuario prefiere reducir el movimiento. Si falla la reproducción, se cierra
-automáticamente y se muestra la página.
+horizontal 16:9 para ordenador. Los vídeos de esta versión duran 3 segundos;
+conservan la animación original con márgenes negros y sin audio. JavaScript
+reduce ligeramente su velocidad, mantiene brevemente el último fotograma y
+funde la introducción hacia la web para completar una secuencia de unos 5
+segundos. Si se sustituyen por otros vídeos, revisa `INTRO_VIDEO_MS` y el timeout
+de reproducción en `script.js`. También actualiza los pósteres.
+El vídeo aparece en cada carga completa de la página, incluso si la URL incluye
+una sección, pero no vuelve a ejecutarse al navegar entre secciones sin recargar.
+Se puede saltar o volver a reproducir desde el pie. Se omite cuando el usuario
+prefiere reducir el movimiento. La reproducción espera a que el archivo esté
+preparado y, si la carga o el inicio fallan, se cierra automáticamente para no
+bloquear el acceso a la página.
 
 El aviso de instalación aparece después de la introducción en dispositivos compatibles, se adapta a Android e iOS, recuerda si se ha cerrado y no se muestra en modo `standalone`.
 
